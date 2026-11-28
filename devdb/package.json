@@ -1,0 +1,14 @@
+{
+  "name": "pharma-devdb",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "No-Docker fallback: in-memory Postgres (PGlite) seeded from backend/db/init, served on 127.0.0.1:55432",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@electric-sql/pglite-socket": "0.3.1"
+  }
+}

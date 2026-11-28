@@ -1,0 +1,46 @@
+name: pharma-ctms
+
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    container_name: pharma-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pharma_ctms}
+      POSTGRES_USER: ${POSTGRES_USER:-pharma_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      # Least-privilege login used by the FastAPI backend (created by 03_roles.sh)
+      APP_DB_USER: ${APP_DB_USER:-pharma_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      # Scripts run once, in filename order, only when the data volume is empty
+      - ./backend/db/init:/docker-entrypoint-initdb.d:ro
+      - ./backend/db/verify.sql:/opt/pharma/verify.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # Optional DB browser: docker compose --profile tools up -d
+  pgadmin:
+    image: dpage/pgadmin4:8.12
+    container_name: pharma-pgadmin
+    profiles: ["tools"]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@pharma.local}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pg_data:
