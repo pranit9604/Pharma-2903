@@ -53,7 +53,7 @@ export default function Login() {
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <h1 className="text-lg font-semibold text-slate-900">Sign in</h1>
+          <h1 className="text-lg font-semibold text-slate-900">Sign in to CTMS</h1>
           <p className="mt-1 text-sm text-slate-500">Use your study account. All activity is attributed to you in the audit trail.</p>
 
           <form onSubmit={submit} className="mt-6 space-y-4">
