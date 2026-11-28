@@ -56,7 +56,7 @@ export default function Layout() {
           </div>
           <div className="leading-tight">
             <p className="text-sm font-semibold text-slate-900">CTX-417 Phase II</p>
-            <p className="text-xs text-slate-500">Trial <p className="text-xs text-slate-500">Trial & Supply Console</p> Supply Hub</p>
+            <p className="text-xs text-slate-500">Trial & Supply Hub</p>
           </div>
           <button className="ml-auto lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X className="size-5" /></button>
         </div>
