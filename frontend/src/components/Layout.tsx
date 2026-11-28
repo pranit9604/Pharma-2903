@@ -56,7 +56,7 @@ export default function Layout() {
           </div>
           <div className="leading-tight">
             <p className="text-sm font-semibold text-slate-900">CTX-417 Phase II</p>
-            <p className="text-xs text-slate-500">Trial & Supply Console</p>
+            <p className="text-xs text-slate-500">Trial <p className="text-xs text-slate-500">Trial & Supply Console</p> Supply Hub</p>
           </div>
           <button className="ml-auto lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X className="size-5" /></button>
         </div>
@@ -114,7 +114,7 @@ export default function Layout() {
             </div>
             <button onClick={() => logout()} title="Sign out" aria-label="Sign out"
               className="flex shrink-0 items-center gap-1.5 rounded-lg p-2 text-sm text-slate-500 transition hover:bg-rose-50 hover:text-rose-700 md:px-3">
-              <LogOut className="size-4.5" /> <span className="hidden md:inline">Sign out</span>
+              <LogOut className="size-4.5" /> <span className="hidden md:inline">Sign out securely</span>
             </button>
           </div>
         </header>
