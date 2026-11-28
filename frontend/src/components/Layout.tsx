@@ -15,9 +15,9 @@ const NAV: { to: string; label: string; icon: typeof BarChart3; end?: boolean; s
 ]
 
 const ROLE_STYLE = {
-  INVESTIGATOR: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
+  INVESTIGATOR: 'bg-teal-50 text-teal-800 ring-teal-200',
   QA_MANAGER: 'bg-amber-50 text-amber-800 ring-amber-200',
-  AUDITOR: 'bg-slate-100 text-slate-700 ring-slate-300',
+  AUDITOR: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
 } as const
 
 export default function Layout() {
@@ -27,6 +27,11 @@ export default function Layout() {
   const location = useLocation()
 
   useEffect(() => setOpen(false), [location.pathname])
+
+  const current = NAV.find((n) => (n.end ? location.pathname === n.to : location.pathname.startsWith(n.to)))
+  useEffect(() => {
+    document.title = current ? `${current.label} · CTX-417` : 'CTX-417 · Clinical Trial & Supply'
+  }, [current])
 
   useEffect(() => {
     const check = () => api.health().then(() => setDbStatus('up')).catch(() => setDbStatus('down'))
@@ -60,10 +65,13 @@ export default function Layout() {
           {NAV.filter((n) => n.show(user)).map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end}
               className={({ isActive }) => cx(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition',
+                'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition',
                 isActive ? 'bg-teal-50 text-teal-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
               )}>
-              <Icon className="size-4.5" /> {label}
+              {({ isActive }) => (<>
+                <span className={cx('absolute inset-y-1.5 -left-3 w-1 rounded-r-full bg-teal-600 transition-opacity', isActive ? 'opacity-100' : 'opacity-0')} />
+                <Icon className={cx('size-4.5 transition', isActive ? 'text-teal-700' : 'text-slate-400 group-hover:text-slate-600')} /> {label}
+              </>)}
             </NavLink>
           ))}
         </nav>
@@ -85,6 +93,12 @@ export default function Layout() {
       <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6">
           <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="size-5" /></button>
+          {current && (
+            <p className="hidden items-center gap-2 text-sm sm:flex">
+              <current.icon className="size-4 text-slate-400" />
+              <span className="font-medium text-slate-800">{current.label}</span>
+            </p>
+          )}
           <div className="ml-auto flex min-w-0 items-center gap-3">
             <div className="hidden size-8 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-semibold text-white sm:flex">
               {initials}
@@ -92,15 +106,15 @@ export default function Layout() {
             <div className="min-w-0 text-right sm:text-left">
               <p className="truncate text-sm font-medium text-slate-900">{user.full_name}</p>
               <p className="flex items-center justify-end gap-1.5 text-xs text-slate-500 sm:justify-start">
-                <span className={cx('rounded px-1.5 py-px text-[11px] font-medium ring-1 ring-inset', ROLE_STYLE[user.role])}>
+                <span className={cx('shrink-0 whitespace-nowrap rounded px-1.5 py-px text-[11px] font-medium ring-1 ring-inset', ROLE_STYLE[user.role])}>
                   {ROLE_LABEL[user.role]}
                 </span>
                 <span className="truncate">{user.site_code ? siteName(user.site_code) : 'All sites'}</span>
               </p>
             </div>
             <button onClick={() => logout()} title="Sign out" aria-label="Sign out"
-              className="shrink-0 rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800">
-              <LogOut className="size-4.5" />
+              className="flex shrink-0 items-center gap-1.5 rounded-lg p-2 text-sm text-slate-500 transition hover:bg-rose-50 hover:text-rose-700 md:px-3">
+              <LogOut className="size-4.5" /> <span className="hidden md:inline">Sign out</span>
             </button>
           </div>
         </header>
